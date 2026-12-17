@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ενημέρωση Γονέων</title>
+</head>
+<body style="margin:0;padding:12px;background:transparent;font-family:sans-serif;">
+  <div id="school-chat-box" style="max-width:600px;width:100%;box-sizing:border-box;margin:0 auto;border:1px solid #ddd;border-radius:10px;padding:16px;background:#fff;color:#222;">
+    <h3 style="margin-top:0;">Ενημέρωση Γονέων</h3>
+    <div id="chat-messages" style="min-height:120px;max-height:280px;overflow-y:auto;padding:10px;background:#f7f8fa;border-radius:8px;margin-bottom:12px;">
+      <p style="margin:0;color:#555;">Γράψτε την ερώτησή σας σχετικά με τα έγγραφα του σχολείου.</p>
+    </div>
+    <form id="chat-form" style="display:flex;gap:8px;align-items:center;">
+      <input id="chat-input" type="text" placeholder="Γράψτε την ερώτησή σας..." required style="flex:1;min-width:0;padding:10px;border:1px solid #888;border-radius:6px;background:#fff;color:#000;" />
+      <button id="chat-btn" type="submit" style="padding:10px 16px;border:none;border-radius:6px;background:#1a73e8;color:#fff;cursor:pointer;white-space:nowrap;">Αποστολή</button>
+    </form>
+  </div>
+
+  <script>
+  (function() {
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwAKRjNBKCK21mhDTjuBMxkBfQZETyeP8YUPuwOBu0vj3v7gAH-L4udINF-kGITB1-imQ/exec";
+    const form = document.getElementById("chat-form");
+    const input = document.getElementById("chat-input");
+    const btn = document.getElementById("chat-btn");
+    const messages = document.getElementById("chat-messages");
+
+    function appendMsg(sender, text) {
+      const p = document.createElement("p");
+      p.style.margin = "6px 0";
+      p.style.whiteSpace = "pre-line";
+
+      const strong = document.createElement("strong");
+      strong.textContent = sender + ": ";
+
+      const span = document.createElement("span");
+      span.textContent = text;
+
+      p.appendChild(strong);
+      p.appendChild(span);
+      messages.appendChild(p);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    form.addEventListener("submit", async function(e) {
+      e.preventDefault();
+      const question = input.value.trim();
+      if (!question) return;
+
+      appendMsg("Εσείς", question);
+      input.value = "";
+      btn.disabled = true;
+      btn.textContent = "Αναζήτηση...";
+
+      try {
+        const url = `${WEB_APP_URL}?q=${encodeURIComponent(question)}`;
+        const response = await fetch(url);
+        if (!response.ok) {
+          throw new Error("HTTP " + response.status);
+        }
+        const data = await response.json();
+        appendMsg("Bot", data.answer || "Δεν ελήφθη απάντηση.");
+      } catch (err) {
+        appendMsg("Bot", "Προέκυψε σφάλμα σύνδεσης. Προσπαθήστε ξανά.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Αποστολή";
+      }
+    });
+  })();
+  </script>
+</body>
+</html>
+```[cite: 6]
+
+### Τι να κάνεις τώρα
+1. Ανέβασε αυτόν τον ενημερωμένο `INDEX.HTML` στο αποθετήριο `8epal_bohthos` στο GitHub[cite: 6].
+2. Βεβαιώσου ότι στο Apps Script έχει γίνει **New version** deploy με **Who has access: Όλοι οι χρήστες** και ότι το `WEB_APP_URL` στο `INDEX.HTML` ταιριάζει με το ενεργό `/exec` URL[cite: 6].
+3. Περίμενε ~1 λεπτό για το GitHub Pages, κάνε **Ctrl + F5** στη σελίδα και δοκίμασε μία ερώτηση — πες μου αν απαντάει ή τι βγάζει στην κονσόλα (`F12`).

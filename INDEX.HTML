@@ -19,7 +19,7 @@
 
   <script>
   (function() {
-    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzFKIDQH6D76x1NtUyAu77eB4aYZJpSzEZOshiuYTjPYw4IL0DfcUswP8-qsp40sC8g5w/exec";
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwAKRjNBKCK21mhDTjuBMxkBfQZETyeP8YUPuwOBu0vj3v7gAH-L4udINF-kGITB1-imQ/exec";
     const form = document.getElementById("chat-form");
     const input = document.getElementById("chat-input");
     const btn = document.getElementById("chat-btn");
@@ -28,7 +28,16 @@
     function appendMsg(sender, text) {
       const p = document.createElement("p");
       p.style.margin = "6px 0";
-      p.innerHTML = "<strong>" + sender + ":</strong> " + text;
+      p.style.whiteSpace = "pre-line";
+
+      const strong = document.createElement("strong");
+      strong.textContent = sender + ": ";
+
+      const span = document.createElement("span");
+      span.textContent = text;
+
+      p.appendChild(strong);
+      p.appendChild(span);
       messages.appendChild(p);
       messages.scrollTop = messages.scrollHeight;
     }
@@ -44,12 +53,12 @@
       btn.textContent = "Αναζήτηση...";
 
       try {
-        const response = await fetch(WEB_APP_URL, {
-          method: "POST",
-         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ question })
-       });
-       const data = await response.json();
+        const url = `${WEB_APP_URL}?q=${encodeURIComponent(question)}`;
+        const response = await fetch(url);
+        if (!response.ok) {
+          throw new Error("HTTP " + response.status);
+        }
+        const data = await response.json();
         appendMsg("Bot", data.answer || "Δεν ελήφθη απάντηση.");
       } catch (err) {
         appendMsg("Bot", "Προέκυψε σφάλμα σύνδεσης. Προσπαθήστε ξανά.");
@@ -62,3 +71,9 @@
   </script>
 </body>
 </html>
+```[cite: 6]
+
+### Τι να κάνεις τώρα
+1. Ανέβασε αυτόν τον ενημερωμένο `INDEX.HTML` στο αποθετήριο `8epal_bohthos` στο GitHub[cite: 6].
+2. Βεβαιώσου ότι στο Apps Script έχει γίνει **New version** deploy με **Who has access: Όλοι οι χρήστες** και ότι το `WEB_APP_URL` στο `INDEX.HTML` ταιριάζει με το ενεργό `/exec` URL[cite: 6].
+3. Περίμενε ~1 λεπτό για το GitHub Pages, κάνε **Ctrl + F5** στη σελίδα και δοκίμασε μία ερώτηση — πες μου αν απαντάει ή τι βγάζει στην κονσόλα (`F12`).

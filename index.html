@@ -54,10 +54,11 @@
 
       try {
         const response = await fetch(WEB_APP_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ q: question })
-        });
+  method: "POST",
+  cache: "no-store",
+  headers: { "Content-Type": "text/plain;charset=utf-8" },
+  body: JSON.stringify({ q: question })
+});
         if (!response.ok) {
           throw new Error("HTTP " + response.status);
         }
